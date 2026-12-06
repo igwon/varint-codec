@@ -1,0 +1,11 @@
+[package]
+name = "varint-codec"
+version = "0.1.0"
+edition = "2021"
+authors = ["igwon"]
+description = "Unsigned LEB128 varint encoder and decoder for the command line"
+license = "MIT"
+keywords = ["varint", "leb128", "encoding"]
+categories = ["command-line-utilities", "encoding"]
+
+[dependencies]
