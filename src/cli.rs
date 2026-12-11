@@ -110,3 +110,43 @@ pub fn run(args: &[String]) -> Result<String, CliError> {
         other => Err(CliError::Usage(format!("unknown command: {}", other))),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(items: &[&str]) -> Vec<String> {
+        items.iter().map(|item| item.to_string()).collect()
+    }
+
+    #[test]
+    fn encodes_single_value_as_hex() {
+        assert_eq!(run(&args(&["encode", "300"])).unwrap(), "ac 02");
+    }
+
+    #[test]
+    fn encodes_several_values_in_one_call() {
+        let line = run(&args(&["encode", "0", "1", "127", "128", "300"])).unwrap();
+        assert_eq!(line, "00 01 7f 80 01 ac 02");
+    }
+
+    #[test]
+    fn decodes_hex_back_to_decimal() {
+        assert_eq!(run(&args(&["decode", "ac", "02"])).unwrap(), "300");
+    }
+
+    #[test]
+    fn accepts_underscore_separators() {
+        assert_eq!(parse_hex("ac_02").unwrap(), vec![0xac, 0x02]);
+    }
+
+    #[test]
+    fn rejects_odd_digit_counts() {
+        assert!(matches!(parse_hex("abc"), Err(CliError::BadHex(_))));
+    }
+
+    #[test]
+    fn rejects_unknown_commands() {
+        assert!(matches!(run(&args(&["compress"])), Err(CliError::Usage(_))));
+    }
+}
