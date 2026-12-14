@@ -4,15 +4,30 @@ mod cli;
 mod codec;
 
 use std::env;
-use std::process;
+use std::io::{self, Write};
+use std::process::ExitCode;
 
-fn main() {
+use cli::{exit, CliError};
+
+fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     match cli::run(&args) {
-        Ok(text) => println!("{}", text),
+        Ok(text) => {
+            let stdout = io::stdout();
+            let mut handle = stdout.lock();
+            match writeln!(handle, "{}", text) {
+                Ok(()) => ExitCode::from(exit::OK),
+                Err(_) => ExitCode::from(exit::BAD_INPUT),
+            }
+        }
         Err(error) => {
             eprintln!("varint: {}", error);
-            process::exit(1);
+            if matches!(error, CliError::Usage(_)) {
+                eprint!("{}", cli::USAGE);
+                ExitCode::from(exit::BAD_USAGE)
+            } else {
+                ExitCode::from(exit::BAD_INPUT)
+            }
         }
     }
 }
